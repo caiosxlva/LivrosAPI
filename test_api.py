@@ -156,3 +156,11 @@ def test_fluxo_completo_criar_buscar_atualizar_remover():
     # remove
     client.delete(f"/livros/{livro_id}")
     assert client.get(f"/livros/{livro_id}").status_code == 404
+
+def test_paginacao_retorna_quantidade_correta():
+    for i in range(5):
+        _criar_livro_exemplo(titulo=f"Livro Paginado {i}", isbn=f"978-85-00{i}-0001-1")
+
+    resp = client.get("/livros?tamanho=3&pagina=1")
+    assert resp.status_code == 200
+    assert len(resp.json()) <= 3

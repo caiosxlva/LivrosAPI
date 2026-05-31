@@ -23,9 +23,14 @@ servico = ServicoLivros(RepositorioEmMemoria())
 @app.get("/livros", response_model=list[Livro])
 def listar_livros(
     titulo: Optional[str] = Query(None, description="Filtrar livros contendo este título parcial"),
-    autor: Optional[str] = Query(None, description="Filtrar livros contendo este autor parcial")
+    autor: Optional[str] = Query(None, description="Filtrar livros contendo este autor parcial"),
+    pagina: int = Query(1, ge=1, description="Numero da pagina"),
+    tamanho: int = Query(10, ge=1, le=100, description="Quantidade de itens por pagina"),
 ):
-    return servico.listar(titulo=titulo, autor=autor)
+    livros = servico.listar(titulo=titulo, autor=autor)
+    inicio = (pagina - 1) * tamanho
+    fim = inicio + tamanho
+    return livros[inicio:fim]
 
 @app.get("/livros/{livro_id}", response_model=Livro)
 def buscar_livro(livro_id: int):
